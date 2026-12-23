@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>جوال سلطان — قضية أمن سيبراني</title>
+  <style>
+    :root {
+      --bg-page: #0b0d12;
+      --frame-dark: #1c1f26;
+      --frame-edge: #3a3f4b;
+      --screen-bg: #f6f7f9;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --blue: #0a84ff;
+      --green: #16a34a;
+      --green-soft: #ecfdf3;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .iphone-frame {
+      position: relative;
+      width: min(410px, 100vw);
+      height: min(860px, 100vh);
+      background: var(--frame-dark);
+      border-radius: clamp(0px, 4vw, 52px);
+      padding: clamp(0px, 2.2vw, 12px);
+      box-shadow:
+        0 0 0 2px var(--frame-edge),
+        0 25px 70px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: var(--screen-bg);
+      border-radius: clamp(0px, 3.4vw, 42px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 32px;
+      background: #000;
+      border-radius: 999px;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .status-bar {
+      height: 48px;
+      padding: 12px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .status-bar.light {
+      color: #fff;
+    }
+
+    .status-bar.dark {
+      color: #111827;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      background:
+        radial-gradient(circle at 20% 20%, #7c4a32 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, #2b3a55 0%, transparent 50%),
+        linear-gradient(160deg, #1b2230 0%, #3d2c26 55%, #12151c 100%);
+      color: #fff;
+      padding: 20px;
+      justify-content: space-between;
+    }
+
+    .lock-clock {
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .lock-date {
+      font-size: 15px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .lock-time {
+      font-size: 68px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    .notif-card {
+      background: rgba(38, 34, 33, 0.78);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-top: 26px;
+    }
+
+    .notif-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    .notif-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .notif-body {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--blue);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* Passcode Screen */
+    .passcode-screen {
+      background:
+        linear-gradient(160deg, rgba(20, 24, 34, 0.92), rgba(45, 34, 29, 0.94));
+      color: #fff;
+      padding: 24px 28px 34px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dots {
+      display: flex;
+      gap: 16px;
+      margin: 18px 0 8px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      transition: background 0.15s;
+    }
+
+    .dot.filled {
+      background: #fff;
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      gap: 16px 24px;
+      justify-content: center;
+      direction: ltr;
+    }
+
+    .key {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .key:active {
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    /* Home Screen */
+    .home-screen {
+      background:
+        linear-gradient(170deg, #2d3e5e 0%, #7d543c 52%, #1d222d 100%);
+      padding: 20px;
+      justify-content: space-between;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px 12px;
+      margin-top: 12px;
+    }
+
+    .app-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .app-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .dock {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(20px);
+      border-radius: 26px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    /* Inner Apps */
+    .app-header {
+      background: #fff;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 17px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .app-body {
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .list-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: right;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .chat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bubble-incoming {
+      align-self: flex-start;
+      max-width: 86%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 18px 4px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .id-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f5f1ea 100%);
+      border: 1px solid #dfd6c7;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Quiz */
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--blue);
+      transition: width 0.25s ease;
+    }
+
+    .option-btn {
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .option-btn.selected {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .feedback-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .feedback-box.err {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .badge {
+      width: 84px;
+      height: 84px;
+      margin: 8px auto;
+      border-radius: 50%;
+      background: #fef3c7;
+      border: 3px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+    }
+
+    .lesson-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="iphone-frame">
+    <div class="phone-screen" id="phoneScreen">
+      <div class="dynamic-island"></div>
+
+      <!-- 1. Lock Screen -->
+      <section class="screen lock-screen active" data-screen="lock">
+        <div>
+          <div class="status-bar light">
+            <span>10:09</span>
+            <span>5G • 84%</span>
+          </div>
+          <div class="lock-clock">
+            <div class="lock-date">الأربعاء، ١٥ نوفمبر</div>
+            <div class="lock-time">١٠:٠٩</div>
+          </div>
+          <div class="notif-card">
+            <div class="notif-header">
+              <span>HR - الموارد البشرية</span>
+              <span>الآن</span>
+            </div>
+            <div class="notif-title">تذكرة انضمام</div>
+            <div class="notif-body">مبروك يا سلطان، من ٢٠١٩ و أنت معنا</div>
+          </div>
+        </div>
+        <button class="primary-btn" data-go="passcode">فتح القفل</button>
+      </section>
+
+      <!-- 2. Passcode Screen -->
+      <section class="screen passcode-screen" data-screen="passcode">
+        <div style="text-align:center; margin-top:34px;">
+          <div style="font-size:18px; font-weight:700;">أدخل رمز القفل</div>
+          <div id="passMsg" style="font-size:13px; opacity:0.8; margin-top:6px;">تلميح: سنة انضمام سلطان (2019)</div>
+          <div class="dots" id="passDots">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+        <div class="keypad" id="keypad">
+          <button class="key" data-digit="1">1</button>
+          <button class="key" data-digit="2">2</button>
+          <button class="key" data-digit="3">3</button>
+          <button class="key" data-digit="4">4</button>
+          <button class="key" data-digit="5">5</button>
+          <button class="key" data-digit="6">6</button>
+          <button class="key" data-digit="7">7</button>
+          <button class="key" data-digit="8">8</button>
+          <button class="key" data-digit="9">9</button>
+          <button class="key" data-action="back" style="font-size:15px;">رجوع</button>
+          <button class="key" data-digit="0">0</button>
+          <button class="key" data-action="del" style="font-size:15px;">حذف</button>
+        </div>
+      </section>
+
+      <!-- 3. Home Screen -->
+      <section class="screen home-screen" data-screen="home">
+        <div>
+          <div class="status-bar light">
+            <span>10:09</span>
+            <span>5G • 84%</span>
+          </div>
+          <div class="app-grid">
+            <button class="app-btn" data-go="whatsapp">
+              <div class="app-icon" style="background:#25d366;">💬</div>
+              <span>واتساب</span>
+            </button>
+            <button class="app-btn" data-go="sms">
+              <div class="app-icon" style="background:#22c55e;">✉️</div>
+              <span>الرسائل</span>
+            </button>
+            <button class="app-btn" data-go="mail">
+              <div class="app-icon" style="background:#0a84ff;">📧</div>
+              <span>البريد</span>
+            </button>
+            <button class="app-btn" data-go="notes">
+              <div class="app-icon" style="background:#eab308;">📝</div>
+              <span>الملاحظات</span>
+            </button>
+            <button class="app-btn" data-go="photos">
+              <div class="app-icon" style="background:#ec4899;">🖼️</div>
+              <span>الصور</span>
+            </button>
+            <button class="app-btn" data-go="quiz">
+              <div class="app-icon" style="background:#6366f1;">🕵️</div>
+              <span>التحقيق</span>
+            </button>
+          </div>
+        </div>
+        <div class="dock">
+          <button class="app-btn" data-go="whatsapp"><div class="app-icon" style="width:48px;height:48px;background:#25d366;">💬</div><span>واتساب</span></button>
+          <button class="app-btn" data-go="mail"><div class="app-icon" style="width:48px;height:48px;background:#0a84ff;">📧</div><span>البريد</span></button>
+          <button class="app-btn" data-go="notes"><div class="app-icon" style="width:48px;height:48px;background:#eab308;">📝</div><span>ملاحظات</span></button>
+          <button class="app-btn" data-go="quiz"><div class="app-icon" style="width:48px;height:48px;background:#16a34a;">✓</div><span>الأسئلة</span></button>
+        </div>
+      </section>
+
+      <!-- 4. WhatsApp -->
+      <section class="screen" data-screen="whatsapp">
+        <div class="status-bar dark"><span>10:09</span><span>84%</span></div>
+        <div class="app-header">
+          <button class="back-btn" data-go="home">الرئيسية</button>
+          <span>واتساب</span>
+          <span style="width:52px;"></span>
+        </div>
+        <div class="app-body">
+          <div class="list-card">
+            <div style="font-weight:700; margin-bottom:8px;">نواف - الدعم الفني</div>
+            <div class="chat-row">
+              <div class="bubble-incoming">سلطان حسابك عليه اختراق بيوصلك رمز أرسله لي خلال دقيقتين عشان أوقفه</div>
+            </div>
+          </div>
+          <div class="list-card">
+            <div style="font-weight:700; margin-bottom:8px;">فهد (زميلك)</div>
+            <div class="chat-row">
+              <div class="bubble-incoming">والله لا اعرف كلمة مرورك و أغير خلفيتك 😂</div>
+            </div>
+          </div>
+          <button class="primary-btn" data-go="quiz">الانتقال للأسئلة</button>
+        </div>
+      </section>
+
+      <!-- 5. SMS -->
+      <section class="screen" data-screen="sms">
+        <div class="status-bar dark"><span>10:09</span><span>84%</span></div>
+        <div class="app-header">
+          <button class="back-btn" data-go="home">الرئيسية</button>
+          <span>الرسائل</span>
+          <span style="width:52px;"></span>
+        </div>
+        <div class="app-body">
+          <div class="list-card">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Unknown • الثلاثاء 8:52 PM</div>
+            <div style="font-size:16px; font-weight:700;">وصل : 884213</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Mail -->
+      <section class="screen" data-screen="mail">
+        <div class="status-bar dark"><span>10:09</span><span>84%</span></div>
+        <div class="app-header">
+          <button class="back-btn" data-go="home">الرئيسية</button>
+          <span>البريد الوارد</span>
+          <span style="width:52px;"></span>
+        </div>
+        <div class="app-body">
+          <div class="list-card">
+            <div style="font-weight:700;">تنبيه أمني</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">تم تسجيل دخول لبريدك من جهاز جديد في دولة أخرى.</div>
+          </div>
+          <div class="list-card">
+            <div style="font-weight:700;">قسم التقنية</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">تذكير: لا يوجد دعم عبر الرسائل ولا نطلب رموز التحقق أبداً.</div>
+          </div>
+          <div class="list-card">
+            <div style="font-weight:700;">المدير</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">بخصوص طلب تغيير حساب المورد، هل هو منك؟</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Notes -->
+      <section class="screen" data-screen="notes">
+        <div class="status-bar dark"><span>10:09</span><span>84%</span></div>
+        <div class="app-header">
+          <button class="back-btn" data-go="home">الرئيسية</button>
+          <span>الملاحظات</span>
+          <span style="width:52px;"></span>
+        </div>
+        <div class="app-body">
+          <div class="list-card">
+            <div style="font-weight:700;">مهام</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">تسليم التقرير، غسيل السيارة، النادي</div>
+          </div>
+          <div class="list-card">
+            <div style="font-weight:700;">كلمة مرور البريد : sultan2019</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">محفوظة في الملاحظات</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Photos -->
+      <section class="screen" data-screen="photos">
+        <div class="status-bar dark"><span>10:09</span><span>84%</span></div>
+        <div class="app-header">
+          <button class="back-btn" data-go="home">الرئيسية</button>
+          <span>الصور</span>
+          <span style="width:52px;"></span>
+        </div>
+        <div class="app-body">
+          <div class="id-card">
+            <div style="font-size:12px; color:var(--text-muted);">بطاقة عمل منشورة</div>
+            <div style="font-size:22px; font-weight:800; margin-top:8px;">سلطان</div>
+            <div style="font-size:14px; color:var(--text-muted);">متدرب — شركة</div>
+            <div style="font-size:15px; font-weight:700; margin-top:10px;">جوال: 0551234567</div>
+          </div>
+          <div style="background:#111827; color:#fff; border-radius:12px; padding:10px 14px; font-size:13px; text-align:center;">
+            اول يوم بالمكتب الجديد
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Quiz -->
+      <section class="screen" data-screen="quiz">
+        <div class="status-bar dark"><span>10:09</span><span>84%</span></div>
+        <div class="app-header">
+          <button class="back-btn" data-go="home">الرئيسية</button>
+          <span id="quizCounter">السؤال ١ من ٣</span>
+          <span style="width:52px;"></span>
+        </div>
+        <div class="app-body">
+          <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar" style="width:33%;"></div>
+          </div>
+          <div id="questionTitle" style="font-size:20px; font-weight:800; line-height:1.45;"></div>
+          <div id="optionsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <div id="feedbackBox" class="feedback-box"></div>
+          <button class="primary-btn" id="confirmBtn" style="margin-top:auto;">تأكيد</button>
+        </div>
+      </section>
+
+      <!-- 10. Result -->
+      <section class="screen" data-screen="result">
+        <div class="status-bar dark"><span>10:09</span><span>84%</span></div>
+        <div class="app-header">
+          <button class="back-btn" data-go="home">الرئيسية</button>
+          <span>النتيجة</span>
+          <span style="width:52px;"></span>
+        </div>
+        <div class="app-body">
+          <div class="badge">✓</div>
+          <div style="text-align:center; font-size:24px; font-weight:800;">انحلّت القضية</div>
+          <div style="text-align:center; font-size:14px; color:var(--text-muted);">تم حل القضية بنجاح!</div>
+          <div style="font-weight:700; margin-top:8px;">الدروس المستفادة:</div>
+          <div class="lesson-item">رمز التحقق ما ينعطى لأحد</div>
+          <div class="lesson-item">لا تنشر بطاقة عملك و رقمك</div>
+          <div class="lesson-item">لا تحفظ كلمة المرور في الملاحظات، ولا تخلي رمز القفل معلومة سهله</div>
+          <div class="lesson-item">إذا انخدعت بلّغ فوراً</div>
+          <button class="primary-btn" data-go="home" style="margin-top:auto;">العودة للرئيسية</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PASSCODE = "2019";
+    let enteredCode = "";
+
+    const QUESTIONS = [
+      {
+        q: "من وين غالبًا جاب رقمه واسمه؟",
+        options: ["من صورة بطاقة العمل", "من رسالة المدير", "من قسم التقنية"],
+        correct: 0
+      },
+      {
+        q: "مين وراء الاختراق؟",
+        options: ["فهد، زميله", "منتحل شخصية الدعم الفني", "المدير"],
+        correct: 1
+      },
+      {
+        q: "كيف دخل البريد؟",
+        options: ["خمّن كلمة المرور من الملاحظات", "سلطان ارسل له رمز التحقق", "فهد فتح الجوال"],
+        correct: 1
+      }
+    ];
+
+    const AR_NUMS = ["١", "٢", "٣"];
+    let qIndex = 0;
+    let selectedOption = null;
+    let checkedCurrent = false;
+
+    const phoneScreen = document.getElementById("phoneScreen");
+    const passDots = Array.from(document.querySelectorAll("#passDots .dot"));
+    const passMsg = document.getElementById("passMsg");
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach((s) => {
+        s.classList.toggle("active", s.dataset.screen === name);
+      });
+      if (name === "quiz") renderQuestion();
+    }
+
+    function updateDots() {
+      passDots.forEach((dot, i) => dot.classList.toggle("filled", i < enteredCode.length));
+    }
+
+    function handleDigit(d) {
+      if (enteredCode.length >= 4) return;
+      enteredCode += d;
+      updateDots();
+      if (enteredCode.length === 4) {
+        if (enteredCode === PASSCODE) {
+          passMsg.textContent = "تم الفتح";
+          setTimeout(() => {
+            enteredCode = "";
+            updateDots();
+            showScreen("home");
+          }, 180);
+        } else {
+          const dotsWrap = document.getElementById("passDots");
+          dotsWrap.classList.remove("shake");
+          void dotsWrap.offsetWidth;
+          dotsWrap.classList.add("shake");
+          passMsg.textContent = "رمز خاطئ، جرّب 2019";
+          setTimeout(() => {
+            enteredCode = "";
+            updateDots();
+          }, 350);
+        }
+      }
+    }
+
+    function renderQuestion() {
+      const item = QUESTIONS[qIndex];
+      selectedOption = null;
+      checkedCurrent = false;
+      document.getElementById("quizCounter").textContent = `السؤال ${AR_NUMS[qIndex]} من ٣`;
+      document.getElementById("progressBar").style.width = `${((qIndex + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById("questionTitle").textContent = item.q;
+
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback-box";
+      fb.textContent = "";
+
+      const confirmBtn = document.getElementById("confirmBtn");
+      confirmBtn.textContent = "تأكيد";
+
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+      item.options.forEach((text, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.opt = idx;
+        btn.innerHTML = `<span>${text}</span><span class="mark"></span>`;
+        list.appendChild(btn);
+      });
+    }
+
+    phoneScreen.addEventListener("click", (e) => {
+      const goBtn = e.target.closest("[data-go]");
+      if (goBtn) {
+        showScreen(goBtn.dataset.go);
+        return;
+      }
+
+      const digitBtn = e.target.closest("[data-digit]");
+      if (digitBtn) {
+        handleDigit(digitBtn.dataset.digit);
+        return;
+      }
+
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        if (actionBtn.dataset.action === "back") {
+          enteredCode = "";
+          updateDots();
+          showScreen("lock");
+        } else if (actionBtn.dataset.action === "del") {
+          enteredCode = enteredCode.slice(0, -1);
+          updateDots();
+        }
+        return;
+      }
+
+      const optBtn = e.target.closest(".option-btn");
+      if (optBtn && !checkedCurrent) {
+        selectedOption = Number(optBtn.dataset.opt);
+        document.querySelectorAll(".option-btn").forEach((b) => {
+          b.classList.toggle("selected", Number(b.dataset.opt) === selectedOption);
+        });
+        return;
+      }
+
+      if (e.target.closest("#confirmBtn")) {
+        const item = QUESTIONS[qIndex];
+        const fb = document.getElementById("feedbackBox");
+        const confirmBtn = document.getElementById("confirmBtn");
+
+        if (!checkedCurrent) {
+          if (selectedOption === null) {
+            fb.className = "feedback-box err show";
+            fb.textContent = "اختر إجابة أولاً قبل التأكيد.";
+            return;
+          }
+          checkedCurrent = true;
+          const buttons = Array.from(document.querySelectorAll(".option-btn"));
+          buttons.forEach((b, idx) => {
+            b.classList.remove("selected");
+            const mark = b.querySelector(".mark");
+            if (idx === selectedOption && idx === item.correct) {
+              b.classList.add("correct");
+              mark.textContent = "✓ إجابة صحيحة";
+            } else if (idx === selectedOption && idx !== item.correct) {
+              b.classList.add("wrong");
+              mark.textContent = "✕ إجابة خاطئة";
+            }
+          });
+
+          if (selectedOption === item.correct) {
+            fb.className = "feedback-box ok show";
+            fb.textContent = "إجابة صحيحة! ممتاز.";
+          } else {
+            fb.className = "feedback-box err show";
+            fb.textContent = "إجابة خاطئة — راجع الأدلة في التطبيقات.";
+          }
+          confirmBtn.textContent = qIndex < QUESTIONS.length - 1 ? "السؤال التالي" : "عرض النتيجة";
+        } else {
+          if (qIndex < QUESTIONS.length - 1) {
+            qIndex += 1;
+            renderQuestion();
+          } else {
+            showScreen("result");
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
